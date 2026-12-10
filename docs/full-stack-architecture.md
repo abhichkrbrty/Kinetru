@@ -1,12 +1,25 @@
-# KinetRu: making financial data usable in an application
+# KinetRu — turning quantitative analysis into an interactive investigation
 
-[Repository overview](../README.md) · [KalRu/Ruru full-stack case study](https://github.com/abhichkrbrty/Kala-Engine/blob/main/docs/case-studies/ruru.md)
-
-The application problem was broader than drawing a chart. A user needs to know which session is loaded, whether a backend is ready, which timeline they are inspecting, and whether a report belongs to the selected day. I approached KinetRu as a workspace around backend contracts, with separate live, replay, and report interactions.
-
-This case study describes the later private Next.js/TypeScript implementation. It is useful evidence of application integration alongside the more extensive runtime and persistence work in KalRu/Ruru.
+[Project](../README.md) · [Purpose and comparative context](research-context.md) · [Quantitative research](https://github.com/abhichkrbrty/abhichkrbrty/blob/main/docs/quantitative-research.md)
 
 <a id="financial-application-integration-case-study"></a>
+<a id="kinetru-making-financial-data-usable-in-an-application"></a>
+
+## Why I built the workspace
+
+A research output is not yet an analytical experience. A person needs to find a session, inspect how the event developed, select the associated output, and understand the difference between that local example and an aggregate assessment.
+
+KinetRu's original design combined expert-driven intelligence, replay, and evaluation. The key product decision was to give those interactions different jobs. Replay follows a developing session; the report examines declared outputs over a population or horizon; live state answers what the backend is currently supplying. This keeps visual plausibility from substituting for evaluation.
+
+The later implementation brings those ideas into day discovery/loading, chart/timeline controls, selected output presentation, report projection, and a live polling workspace. Established chart libraries provide rendering. The contribution is connecting research meaning, time, selection, and backend state into usable interactions.
+
+## Research lineage and broader context
+
+The interface predates current EbisRu and connected to an earlier expert/research backend. It shares the wider objective of making financial intelligence testable and inspectable; a direct current EbisRu feed is not established. Earlier plans also proposed a language interpretation layer, but the existence of a KalRu adapter elsewhere does not qualify that application integration.
+
+Interactive analysis is an established practice. The [comparative assessment](research-context.md) relates the design to coordinated/selected views without claiming to invent financial replay or demonstrate a productivity gain. A usable interface is an implementation accomplishment; the predictive value of the displayed analysis remains a separate research question.
+
+The sections below retain the application depth behind those interactions and the limits of the inspected snapshot.
 
 ## Architecture
 
