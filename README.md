@@ -1,28 +1,26 @@
-# Kinetru
+# KinetRu
 
-**Financial application integration — React, Next.js and TypeScript**
+**Financial application engineering with React, Next.js, and TypeScript**
 
-Kinetru is supporting evidence of application engineering around chart workspaces, historical replay, server-side API proxies and identity/access boundaries. This public repository documents a separately maintained private implementation; it is not a complete runnable application distribution.
+A research backend can produce useful data and still be difficult to work with. Someone needs to select a session, understand its status, navigate a chart, replay a period, and inspect a report without managing backend requests by hand. I built KinetRu's application workspace to explore that integration problem.
 
-[Full-stack architecture and source evidence](docs/full-stack-architecture.md) · [Software engineering portfolio](https://github.com/abhichkrbrty/abhichkrbrty/blob/main/docs/software-engineering.md)
+The later implementation combines chart workspaces, historical replay, report views, and server-side API routes. Its live workspace polls status, signal, and bar endpoints through same-origin handlers. Replay discovers available dates and loads selected sessions. These are application concerns as much as visualization concerns: identity, loading, cancellation, errors, cache policy, and chart state have to agree.
 
-## Verified implementation
+[Read the full-stack case study](docs/full-stack-architecture.md) · [Software-engineering portfolio](https://github.com/abhichkrbrty/abhichkrbrty/blob/main/docs/software-engineering.md).
 
-- React/Next.js/TypeScript application routes and chart components.
-- A live workspace that polls same-origin status, signal and bar routes.
-- Replay day discovery/loading and interactive chart controls.
-- Server-side proxy routes for live, replay and report contracts.
-- Clerk session checks and an explicit access policy on selected live routes.
-- Dynamic/no-store transport on relevant proxy paths; selected request cancellation/error states.
+## Connecting an interface to a backend
 
-The current source also contains mock/demo components. Access checks differ by route, and the report path is not asserted to have the same guards as the live path. No current all-route security qualification, automated application-test pass, production availability or broker execution was established by this review.
+I used a server-side proxy boundary to keep backend integration settings on the server and give the browser a consistent application contract. Relevant routes use dynamic/no-store behavior, while Clerk sessions and selected access helpers provide identifiable identity and authorization boundaries. The browser owns interaction state; the server owns upstream configuration and route policy.
 
-## Engineering scope
+The interface builds on Lightweight Charts, ApexCharts, and Tailwind rather than treating chart rendering as a framework to reinvent. The engineering is in composing those libraries with session selection, polling, replay controls, report projection, and backend contracts.
 
-The source-audited implementation is the later `KinetruV2UI` revision `aaa9580`; the earlier Material UI application is historical lineage. Chart and transport libraries are attributed as dependencies, not original frameworks. The current implementation uses HTTP polling; this is not a claim of browser WebSocket streaming.
+The [architecture case study](docs/full-stack-architecture.md) follows these boundaries in more detail. For the data/research side, see [EbisRu](https://github.com/abhichkrbrty/EbisRu); for deeper orchestration, persistence, and end-to-end AI application work, see [KalRu and Ruru](https://github.com/abhichkrbrty/Kala-Engine).
 
-The older ecosystem diagram described intended relationships among research, runtime, KalRu and products. Those relationships are not presented as an independently verified current end-to-end deployment. See the case study for actual observed boundaries.
+<a id="verified-implementation"></a>
+<a id="engineering-scope"></a>
 
-For deeper backend and application-runtime evidence, review [KalRu and Ruru](https://github.com/abhichkrbrty/Kala-Engine). For current data/research and execution limits, review [EbisRu](https://github.com/abhichkrbrty/EbisRu).
+## Implementation scope
 
-No private source, endpoint, credentials, strategy output, licensed market observation or application screenshot is published here. No private implementation license is granted.
+This public repository documents a private application, not a runnable distribution. The later `KinetruV2UI` snapshot at `aaa9580` supplies the case study; the older Material UI application is historical lineage. Selected components still use mock/demo content, and access guards differ across live, replay, and report routes. Current all-route security qualification, a dedicated application-test pass, upstream availability, and production deployment were not established.
+
+The live workspace uses HTTP polling. No browser WebSocket feed, direct UI-to-KalRu qualification, broker execution, or profitable trading is inferred. No private source, endpoint, strategy output, licensed observation, or screenshot is distributed. The older ecosystem diagram remains historical and is not used as a current deployment diagram.

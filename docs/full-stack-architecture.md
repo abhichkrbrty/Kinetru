@@ -1,8 +1,12 @@
-# Financial application integration case study
+# KinetRu: making financial data usable in an application
 
 [Repository overview](../README.md) · [KalRu/Ruru full-stack case study](https://github.com/abhichkrbrty/Kala-Engine/blob/main/docs/case-studies/ruru.md)
 
-Audit snapshot: **9 December 2026**. The current canonical source candidate is `KinetruV2UI` at `aaa9580`, later than the older `KinetRuUI` at `f28d9a8`. The implementation was inspected read-only. No private application build, remote backend call or live market session was run for this publication.
+The application problem was broader than drawing a chart. A user needs to know which session is loaded, whether a backend is ready, which timeline they are inspecting, and whether a report belongs to the selected day. I approached KinetRu as a workspace around backend contracts, with separate live, replay, and report interactions.
+
+This case study describes the later private Next.js/TypeScript implementation. It is useful evidence of application integration alongside the more extensive runtime and persistence work in KalRu/Ruru.
+
+<a id="financial-application-integration-case-study"></a>
 
 ## Architecture
 
@@ -21,32 +25,51 @@ flowchart TB
     M[Mock / demonstration modules remain] -. selected components .-> U
 ```
 
-Solid frontend/BFF relationships are present in source. The upstream connection is a configured contract, not proof that the remote service was available during this audit. No current UI-to-KalRu end-to-end qualification is inferred from the existence of a Kinetru adapter elsewhere.
+*Implemented browser and server-route relationships. The upstream is a configured backend contract; the diagram does not assert that it was operational during this review.*
 
-## Source-verified capabilities
+## Three interaction modes, three different state problems
 
-| Area | Inspected selectors | Scope |
+The **live workspace** polls status, signals, and bars over HTTP. The interface has to coordinate backend readiness with data updates and chart presentation. A chart library supplies rendering, but the application supplies the meaning of the current view and how fresh data reaches it.
+
+The **replay workspace** first discovers available days, then loads the selected session and exposes timeline/chart controls. Session selection is explicit rather than inferred from whatever response happened to arrive. This makes historical inspection a navigable application operation instead of a collection of backend calls.
+
+The **report workspace** fetches and projects market-analysis results, with selected cancellation and error handling. Cancellation matters when a user changes context: an abandoned request should not quietly become the next visible result. These source paths provide concrete integration mechanisms; complete race/cancellation qualification remains a testing gap.
+
+## Why the browser calls a same-origin boundary
+
+A browser-facing route family gives the application a stable contract while the upstream remains separately configured. It also creates a place to validate input and apply cache, error, and access policy. Relevant live/replay/report handlers use dynamic/no-store transport so time-sensitive responses are not casually treated as static page content.
+
+Clerk provides session identity. The source includes selected allowlist/access checks, with stronger helpers on selected live routes and a signed-in helper on replay. Report policy differs. This is an architectural lesson as well as a status boundary: centralizing transport does not, by itself, make authorization uniform. A common route-policy matrix and application tests would be needed before asserting consistent protection everywhere.
+
+## Library composition and application ownership
+
+The later implementation uses React, Next.js App Router, TypeScript, Tailwind, Lightweight Charts, and ApexCharts. Those dependencies provide interface primitives and rendering. The original application work is in connecting routes, interaction state, session loading, data helpers, chart controls, and domain presentation.
+
+Some dashboard/card modules remain mock-driven. Keeping those modules distinguishable from backend-connected workspaces matters: a polished card does not prove an operational data path. The same distinction applies to the older ecosystem diagram, whose intended product/runtime relationships are not current end-to-end integration evidence.
+
+<a id="source-verified-capabilities"></a>
+
+## Implementation map
+
+| Surface | Source selector | Engineering responsibility |
 | --- | --- | --- |
-| Application shell and routing | App Router pages, layout, live/dashboard/replay/report workspaces | Implemented UI composition |
-| Live workspace | `components/live/live-workspace.tsx`, live API route family | HTTP polling for status/signals/bars; Lightweight Charts integration |
-| Replay | Dashboard/replay workspace, replay API routes and API helper | Available-day loading, selected-day data and chart/timeline behavior |
-| Report interface | Market-analysis workspace, report day/sweep handlers and helper | Report fetch/projection with selected cancellation/error handling |
-| Identity | `lib/kinetru-api-access.ts`, `lib/access-control.ts`, guarded pages | Clerk session and selected allowlist/access checks |
-| Presentation | Signal-presentation helpers, ApexCharts/Lightweight Charts, Tailwind components | Application-specific interaction on established libraries |
-| Mock boundary | `lib/mock*` modules and selected component imports | Some dashboard/cards remain demonstration content |
+| Live workspace | `components/live/live-workspace.tsx`, live API route family | Status/signal/bar polling and chart integration |
+| Replay | Dashboard/replay workspace, API helpers and routes | Day discovery, session loading, timeline behavior |
+| Reports | Market-analysis workspace and day/sweep handlers | Report projection, selected cancellation/error handling |
+| Identity | `lib/kinetru-api-access.ts`, `lib/access-control.ts`, guarded pages | Session and selected access policies |
+| Presentation | Signal helpers and chart components | Domain-specific interaction on established libraries |
+| Demonstration content | `lib/mock*` and selected imports | Explicitly separate mock-driven surfaces |
 
-## Integration decisions
+<a id="integration-decisions"></a>
 
-Same-origin proxies keep the upstream configuration out of the browser contract and provide a place for input, cache, error and access policy. Dynamic/no-store behavior is explicit on relevant live/replay/report handlers. The browser owns interaction state; the server owns backend integration settings.
+## What transfers to other full-stack products
 
-Current routes do not share one universal guard. Live routes use the stronger selected access helper; replay uses a signed-in helper; report handlers have a different inspected policy. This review does not certify uniform authorization or deployment security. The narrower claim is implemented server-side integration and identifiable access boundaries.
+The same integration problems appear in operational dashboards, research platforms, and enterprise workspaces. A frontend must translate backend state into something a user can navigate. Server-side integration settings, identity, request freshness, cancellation, and error behavior belong in that design from the start.
 
-The current live workspace polls HTTP. It is not described as WebSocket or exchange-timestamp-grade streaming. UI chart updates do not establish low-latency execution infrastructure, model quality or trading profitability.
+KinetRu provides a focused example of that application layer. [KalRu/Ruru](https://github.com/abhichkrbrty/Kala-Engine/blob/main/docs/case-studies/ruru.md) extends the portfolio into canonical conversations, structured context, durable request identity, streaming contracts, and inference. [EbisRu](https://github.com/abhichkrbrty/EbisRu/blob/main/docs/trading-infrastructure.md) covers the separate research/execution boundary.
 
 ## Tests, operation and limits
 
-No dedicated application test suite or saved current end-to-end deployment qualification was established in the inspected later checkout. Public CI validates the documentation, not the private UI. Mock components, upstream availability, cancellation/race behavior and route policy need explicit qualification before stronger operational claims.
+The read-only source snapshot is `KinetruV2UI` at `aaa9580`, reviewed on 9 December 2026, later than `KinetRuUI` at `f28d9a8`. No private build, remote backend call, or live session was run for this publication. No dedicated current application-test suite or saved end-to-end operational qualification was established. Public CI checks these documents and diagrams, not the private UI.
 
-No raw data, strategy logic, private API details, credentials, provider screenshots or backend source is included. The public repository is an architecture case study; the private implementation is not licensed by it.
-
-For stronger runnable software evidence, see [KalRu's public reference](https://github.com/abhichkrbrty/Kala-Engine/tree/main/examples/reference_runtime). For provider/risk/order engineering, see [EbisRu execution boundaries](https://github.com/abhichkrbrty/EbisRu/blob/main/docs/trading-infrastructure.md).
+Mock content, policy consistency, upstream availability, and interaction races remain explicit qualification gaps. The browser uses HTTP polling, not a claimed WebSocket stream. No direct current UI-to-KalRu deployment, live execution, latency guarantee, or trading-performance claim follows from the source. Private source, endpoints, credentials, strategy outputs, restricted data, and screenshots are excluded; no private implementation license is granted.
